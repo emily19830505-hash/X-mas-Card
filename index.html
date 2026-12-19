@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🎄 歡樂聖誕驚喜賀卡 ✨</title>
+    <style>
+        :root {
+            --bg-top: #09152b;
+            --bg-mid: #163059;
+            --bg-bot: #0b1c36;
+            --gold: #ffd166;
+            --red: #e63946;
+            --green: #2a9d8f;
+            --cream: #fff8eb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+            color: var(--cream);
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+            user-select: none;
+        }
+
+        /* 背景畫布（雪花、煙火、彩帶粒子） */
+        canvas#fx {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 聖誕老人飛越動畫 */
+        .santa-flyer {
+            position: fixed;
+            top: 12%;
+            left: -260px;
+            font-size: 46px;
+            z-index: 5;
+            pointer-events: none;
+            filter: drop-shadow(0 0 14px rgba(255, 209, 102, 0.8));
+            white-space: nowrap;
+        }
+
+        .santa-flyer.go {
+            animation: flyAcross 4.2s ease-in-out forwards;
+        }
+
+        @keyframes flyAcross {
+            0% {
+                transform: translate(0, 20px) scale(0.9);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            50% {
+                transform: translate(calc(50vw + 130px), -30px) scale(1.1);
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(calc(100vw + 380px), 10px) scale(0.95);
+                opacity: 0;
+            }
+        }
+
+        /* 漂浮提示氣泡 */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: rgba(255, 209, 102, 0.95);
+            color: #1f2937;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 999px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            z-index: 20;
+            opacity: 0;
+            transition: all 0.35s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 主卡片 */
+        .card {
+            position: relative;
+            z-index: 2;
+            width: min(640px, 100%);
+            background: rgba(12, 26, 52, 0.82);
+            backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(255, 209, 102, 0.45);
+            border-radius: 28px;
+            padding: 28px 24px 30px;
+            text-align: center;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 209, 102, 0.12);
+        }
+
+        /* 頂部串燈裝飾 */
+        .lights {
+            display: flex;
+            justify-content: space-around;
+            margin: -10px 6px 16px;
+        }
+
+        .bulb {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: twinkle 1.6s infinite alternate ease-in-out;
+        }
+
+        .bulb:nth-child(4n+1) {
+            background: #ff595e;
+            box-shadow: 0 0 10px #ff595e;
+            animation-delay: 0s;
+        }
+
+        .bulb:nth-child(4n+2) {
+            background: #ffca3a;
+            box-shadow: 0 0 10px #ffca3a;
+            animation-delay: 0.4s;
+        }
+
+        .bulb:nth-child(4n+3) {
+            background: #8ac926;
+            box-shadow: 0 0 10px #8ac926;
+            animation-delay: 0.8s;
+        }
+
+        .bulb:nth-child(4n+4) {
+            background: #1982c4;
+            box-shadow: 0 0 10px #1982c4;
+            animation-delay: 1.2s;
+        }
+
+        @keyframes twinkle {
+            0% {
+                opacity: 0.45;
+                transform: scale(0.85);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255, 209, 102, 0.16);
+            border: 1px solid rgba(255, 209, 102, 0.45);
+            color: var(--gold);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 999px;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            margin: 6px 0 10px;
+            font-size: clamp(24px, 5vw, 32px);
+            color: #fff;
+            text-shadow: 0 2px 14px rgba(255, 209, 102, 0.4);
+        }
+
+        /* 開場禮物盒 */
+        .gift-stage {
+            padding: 24px 10px 18px;
+            cursor: pointer;
+        }
+
+        .gift-box {
+            font-size: 100px;
+            display: inline-block;
+            animation: bounceGift 1.8s infinite ease-in-out;
+            filter: drop-shadow(0 12px 24px rgba(255, 209, 102, 0.45));
+            transition: transform 0.2s ease;
+        }
+
+        .gift-stage:hover .gift-box {
+            transform: scale(1.12) rotate(-5deg);
+        }
+
+        @keyframes bounceGift {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-10px) rotate(3deg);
+            }
+        }
+
+        .gift-hint {
+            margin-top: 10px;
+            color: var(--gold);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        /* 打開後的互動內容區 */
+        .opened-content {
+            display: none;
+            animation: popIn 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .opened-content.show {
+            display: block;
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.86) translateY(16px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* 互動聖誕樹 */
+        .tree-area {
+            position: relative;
+            display: inline-block;
+            margin: 8px auto 12px;
+            padding: 8px 24px;
+        }
+
+        .big-tree {
+            font-size: 118px;
+            line-height: 1;
+            filter: drop-shadow(0 0 22px rgba(42, 157, 143, 0.65));
+            cursor: pointer;
+            transition: transform 0.25s ease;
+        }
+
+        .big-tree:hover {
+            transform: scale(1.06);
+        }
+
+        .ornaments {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .orn-btn {
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 7px 13px;
+            border-radius: 999px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .orn-btn:hover {
+            background: rgba(255, 209, 102, 0.28);
+            border-color: var(--gold);
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        /* 祝福訊息顯示框 */
+        .wish-box {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px dashed rgba(255, 209, 102, 0.55);
+            border-radius: 18px;
+            padding: 16px 18px;
+            margin: 14px 0 12px;
+            min-height: 76px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wish-text {
+            color: var(--gold);
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .from-text {
+            margin-top: 6px;
+            font-size: 14px;
+            color: #dbeafe;
+        }
+
+        /* 迷你刮刮樂區塊 */
+        .scratch-wrap {
+            margin: 14px auto;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 16px;
+            max-width: 340px;
+        }
+
+        .scratch-title {
+            font-size: 13px;
+            color: #fde68a;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .scratch-stage {
+            position: relative;
+            width: 100%;
+            height: 64px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #2a9d8f, #1d4e89);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            color: #fff;
+            padding: 0 10px;
+        }
+
+        canvas#scratchCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        /* 按鈕群 */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 14px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+            background: linear-gradient(135deg, #e63946, #f77f00);
+            box-shadow: 0 6px 16px rgba(230, 57, 70, 0.35);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(230, 57, 70, 0.45);
+        }
+
+        .btn.green {
+            background: linear-gradient(135deg, #2a9d8f, #1d9a6c);
+            box-shadow: 0 6px 16px rgba(42, 157, 143, 0.35);
+        }
+
+        .btn.secondary {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: none;
+        }
+
+        /* 編輯面板 */
+        .editor {
+            display: none;
+            margin-top: 18px;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.28);
+            border-radius: 16px;
+            text-align: left;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .editor.show {
+            display: flex;
+        }
+
+        .editor label {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: -6px;
+        }
+
+        .editor input,
+        .editor textarea {
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(15, 23, 42, 0.7);
+            color: #fff;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .editor input:focus,
+        .editor textarea:focus {
+            border-color: var(--gold);
+        }
+
+        .footer-tip {
+            margin-top: 14px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="fx"></canvas>
+    <div class="santa-flyer" id="santaFlyer">🎅🦌🦌💨 ✨</div>
+    <div class="toast" id="toast">祝福已送達！</div>
+
+    <main class="card" id="card">
+        <div class="lights">
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+            <div class="bulb"></div>
+        </div>
+
+        <div class="badge">MERRY CHRISTMAS • 互動驚喜賀卡</div>
+        <h1 id="title">給朋友的聖誕驚喜</h1>
+
+        <!-- 階段一：點開禮物盒 -->
+        <div class="gift-stage" id="giftBtn" title="點我拆禮物！">
+            <div class="gift-box">🎁</div>
+            <div class="gift-hint">✨ 點一下禮物盒，開啟驚喜與音樂！✨</div>
+        </div>
+
+        <!-- 階段二：打開後的豐富互動區 -->
+        <div class="opened-content" id="openedContent">
+            <div class="tree-area">
+                <div class="big-tree" id="treeTap" title="點點聖誕樹會有驚喜！">🎄</div>
+                <div class="ornaments">
+                    <button class="orn-btn" data-wish="⭐ 星星祝福：願你明年閃閃發光，每一步都走在好運上！">⭐ 頂端星星</button>
+                    <button class="orn-btn" data-wish="🔴 紅球祝福：願健康平安常伴左右，天天開心笑哈哈！">🔴 平安紅球</button>
+                    <button class="orn-btn" data-wish="🟡 金球祝福：願財運、好運通通來敲門，荷包滿滿！">🟡 好運金球</button>
+                    <button class="orn-btn" data-wish="🔔 鈴鐺祝福：叮叮噹！願所有的美好消息都在路上了！">🔔 驚喜鈴鐺</button>
+                    <button class="orn-btn" data-wish="🍪 薑餅人：再忙也要記得吃頓好的、好好寵愛自己！">🍪 薑餅人</button>
+                    <button class="orn-btn" data-wish="🍬 拐杖糖：願你的日子像拐杖糖一樣甜而不膩！">🍬 甜蜜拐杖糖</button>
+                </div>
+            </div>
+
+            <div class="wish-box">
+                <div class="wish-text" id="msg">祝你聖誕快樂，冬日暖心、事事順遂！</div>
+                <div class="from-text" id="fromText">來自 盧怡華 的聖誕祝福</div>
+            </div>
+
+            <!-- 迷你刮刮樂 -->
+            <div class="scratch-wrap">
+                <div class="scratch-title">🎟️ 用滑鼠或手指刮開「聖誕幸運刮刮卡」</div>
+                <div class="scratch-stage">
+                    <span id="scratchPrize">🎉 獲得「明年好運暴棚券」一張！</span>
+                    <canvas id="scratchCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- 功能按鈕列 -->
+            <div class="actions">
+                <button class="btn" id="luckBtn">🎲 抽幸運彩蛋</button>
+                <button class="btn green" id="santaBtn">🎅 召喚聖誕老人</button>
+                <button class="btn secondary" id="snowBtn">❄️ 切換暴風雪</button>
+                <button class="btn secondary" id="soundBtn">🔊 音樂盒</button>
+                <button class="btn secondary" id="editBtn">✏️ 編輯 / 產生連結</button>
+            </div>
+
+            <!-- 自訂內容面板 -->
+            <div class="editor" id="editor">
+                <label>收件人稱呼</label>
+                <input id="toInput" placeholder="例如：小美、親愛的大家" />
+                <label>你的署名</label>
+                <input id="fromInput" placeholder="例如：盧怡華" />
+                <label>專屬祝福語</label>
+                <textarea id="wishInput" rows="2" placeholder="輸入你想說的聖誕祝福..."></textarea>
+                <button class="btn" id="copyBtn">📋 套用並複製專屬分享連結</button>
+            </div>
+
+            <div class="footer-tip">💡 小彩蛋：點一下背景夜空任何地方，就能放彩色聖誕煙火！</div>
+        </div>
+    </main>
+
+    <script>
+        // ===== 讀取網址參數 =====
+        const params = new URLSearchParams(location.search);
+        let currentTo = params.get("to") || "朋友";
+        let currentFrom = params.get("from") || "盧怡華";
+        let currentWish = params.get("wish") || "祝你聖誕快樂，冬日暖心、事事順遂！";
+
+        const titleEl = document.getElementById("title");
+        const msgEl = document.getElementById("msg");
+        const fromEl = document.getElementById("fromText");
+        const toastEl = document.getElementById("toast");
+
+        function applyText() {
+            titleEl.textContent = `給 ${currentTo} 的聖誕驚喜`;
+            fromEl.textContent = `來自 ${currentFrom} 的聖誕祝福`;
+            msgEl.textContent = currentWish;
+            document.getElementById("toInput").value = currentTo;
+            document.getElementById("fromInput").value = currentFrom;
+            document.getElementById("wishInput").value = currentWish;
+        }
+        applyText();
+
+        function showToast(text) {
+            toastEl.textContent = text;
+            toastEl.classList.add("show");
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+        }
+
+        // ===== Web Audio 聖誕音樂盒（Jingle Bells 歡樂版） =====
+        let audioCtx;
+        let isMuted = false;
+        function playMusicBox() {
+            if (isMuted) return;
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = audioCtx || new Ctx();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+
+            const melody = [
+                [659.25, 0.2], [659.25, 0.2], [659.25, 0.4],
+                [659.25, 0.2], [659.25, 0.2], [659.25, 0.4],
+                [659.25, 0.2], [783.99, 0.2], [523.25, 0.28], [587.33, 0.14], [659.25, 0.5]
+            ];
+            let t = audioCtx.currentTime;
+            melody.forEach(([freq, dur]) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(freq, t);
+                gain.gain.setValueAtTime(0.001, t);
+                gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + dur + 0.12);
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(t);
+                osc.stop(t + dur + 0.15);
+                t += dur + 0.04;
+            });
+        }
+
+        // ===== Canvas 雪花 + 煙火 + 彩帶 =====
+        const canvas = document.getElementById("fx");
+        const ctx = canvas.getContext("2d");
+        let heavySnow = false;
+        const snowflakes = [];
+        const bursts = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        function initSnow() {
+            snowflakes.length = 0;
+            const count = heavySnow ? 170 : 75;
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * (heavySnow ? 4 : 2.6) + 1,
+                    vx: (Math.random() - 0.5) * (heavySnow ? 2.2 : 0.8),
+                    vy: Math.random() * (heavySnow ? 3.2 : 1.3) + 0.6,
+                    alpha: Math.random() * 0.6 + 0.35
+                });
+            }
+        }
+        initSnow();
+
+        const colors = ["#ffd166", "#ff595e", "#8ac926", "#1982c4", "#ff9f1c", "#ffffff"];
+        function spawnBurst(x, y, count = 42) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 6 + 2;
+                bursts.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.2,
+                    r: Math.random() * 3.5 + 2,
+                    life: 65 + Math.random() * 25,
+                    maxLife: 90,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+        }
+
+        // 點背景夜空放煙火
+        document.body.addEventListener("click", (e) => {
+            if (e.target === document.body || e.target === canvas) {
+                spawnBurst(e.clientX, e.clientY, 55);
+            }
+        });
+
+        (function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 畫雪花
+            for (const s of snowflakes) {
+                s.x += s.vx;
+                s.y += s.vy;
+                if (s.y > canvas.height + 6) {
+                    s.y = -6;
+                    s.x = Math.random() * canvas.width;
+                }
+                if (s.x > canvas.width + 6) s.x = -6;
+                if (s.x < -6) s.x = canvas.width + 6;
+                ctx.fillStyle = `rgba(255,255,255,${s.alpha})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 畫煙火/金粉
+            for (let i = bursts.length - 1; i >= 0; i--) {
+                const p = bursts[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.1;
+                p.life--;
+                const a = Math.max(p.life / p.maxLife, 0);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = a;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+                if (p.life <= 0) bursts.splice(i, 1);
+            }
+            requestAnimationFrame(animate);
+        })();
+
+        // ===== 刮刮樂初始化 =====
+        const prizes = [
+            "🎉 獲得「明年好運暴棚券」一張！",
+            "🍫 獲得「冬日熱可可暖心能量」滿格！",
+            "✈️ 獲得「說走就走開心旅行運」！",
+            "💰 獲得「意外小確幸＆財運加倍」！",
+            "🌟 獲得「煩惱通通退散防護罩」！"
+        ];
+        document.getElementById("scratchPrize").textContent = prizes[Math.floor(Math.random() * prizes.length)];
+
+        function initScratchCard() {
+            const sc = document.getElementById("scratchCanvas");
+            const rect = sc.parentElement.getBoundingClientRect();
+            sc.width = rect.width || 310;
+            sc.height = rect.height || 64;
+            const sctx = sc.getContext("2d");
+            sctx.fillStyle = "#b0bec5";
+            sctx.fillRect(0, 0, sc.width, sc.height);
+            sctx.fillStyle = "#37474f";
+            sctx.font = "bold 15px sans-serif";
+            sctx.textAlign = "center";
+            sctx.textBaseline = "middle";
+            sctx.fillText("✨ 在這裡刮開領取好運 ✨", sc.width / 2, sc.height / 2);
+
+            let drawing = false;
+            function scratch(e) {
+                if (!drawing) return;
+                const r = sc.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const x = clientX - r.left;
+                const y = clientY - r.top;
+                sctx.globalCompositeOperation = "destination-out";
+                sctx.beginPath();
+                sctx.arc(x, y, 18, 0, Math.PI * 2);
+                sctx.fill();
+            }
+            sc.onmousedown = () => (drawing = true);
+            window.addEventListener("mouseup", () => (drawing = false));
+            sc.onmousemove = scratch;
+            sc.ontouchstart = (e) => { drawing = true; scratch(e); };
+            sc.ontouchend = () => (drawing = false);
+            sc.ontouchmove = (e) => { e.preventDefault(); scratch(e); };
+        }
+
+        // ===== 互動事件綁定 =====
+        document.getElementById("giftBtn").onclick = () => {
+            document.getElementById("giftBtn").style.display = "none";
+            document.getElementById("openedContent").classList.add("show");
+            spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 95);
+            playMusicBox();
+            showToast("🎄 聖誕快樂！驚喜已開啟！");
+            setTimeout(initScratchCard, 80);
+        };
+
+        document.getElementById("treeTap").onclick = () => {
+            spawnBurst(window.innerWidth / 2, window.innerHeight / 2 - 40, 50);
+            showToast("✨ 聖誕樹閃閃發光，好運降臨！");
+        };
+
+        document.querySelectorAll(".orn-btn").forEach((btn) => {
+            btn.onclick = (e) => {
+                msgEl.textContent = btn.dataset.wish;
+                const r = btn.getBoundingClientRect();
+                spawnBurst(r.left + r.width / 2, r.top, 35);
+            };
+        });
+
+        const luckEggs = [
+            "🎲 幸運籤：今年底前會有一個讓你笑出來的好消息！",
+            "☕ 幸運籤：今晚很適合喝點熱的、放空追劇。",
+            "🎁 幸運籤：你用心準備的事，很快就會看到超棒的回饋！",
+            "🌈 幸運籤：煩心的事情正準備翻篇，迎接超順的新開始！"
+        ];
+        document.getElementById("luckBtn").onclick = () => {
+            msgEl.textContent = luckEggs[Math.floor(Math.random() * luckEggs.length)];
+            spawnBurst(window.innerWidth / 2, window.innerHeight * 0.45, 50);
+        };
+
+        document.getElementById("santaBtn").onclick = () => {
+            const santa = document.getElementById("santaFlyer");
+            santa.classList.remove("go");
+            void santa.offsetWidth;
+            santa.classList.add("go");
+            playMusicBox();
+            showToast("🎅 Ho Ho Ho！聖誕老人正在飛越夜空！");
+            setTimeout(() => spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.16, 45), 1400);
+        };
+
+        document.getElementById("snowBtn").onclick = () => {
+            heavySnow = !heavySnow;
+            initSnow();
+            document.getElementById("snowBtn").textContent = heavySnow ? "🌨️ 回到溫柔雪" : "❄️ 切換暴風雪";
+            showToast(heavySnow ? "❄️ 進入浪漫暴風雪模式！" : "✨ 回到溫柔飄雪模式！");
+        };
+
+        document.getElementById("soundBtn").onclick = () => {
+            isMuted = !isMuted;
+            document.getElementById("soundBtn").textContent = isMuted ? "🔇 已靜音" : "🔊 音樂盒";
+            if (!isMuted) playMusicBox();
+        };
+
+        document.getElementById("editBtn").onclick = () => {
+            document.getElementById("editor").classList.toggle("show");
+        };
+
+        document.getElementById("copyBtn").onclick = async () => {
+            currentTo = document.getElementById("toInput").value.trim() || "朋友";
+            currentFrom = document.getElementById("fromInput").value.trim() || "盧怡華";
+            currentWish = document.getElementById("wishInput").value.trim() || currentWish;
+            applyText();
+
+            const u = new URL(location.href);
+            u.searchParams.set("to", currentTo);
+            u.searchParams.set("from", currentFrom);
+            u.searchParams.set("wish", currentWish);
+
+            try {
+                await navigator.clipboard.writeText(u.toString());
+                showToast("✅ 已套用並複製專屬分享連結！");
+            } catch {
+                showToast("✅ 已更新卡片內容！（若要分享請上傳到網頁空間）");
+            }
+        };
+    </script>
+</body>
+
+</html>
